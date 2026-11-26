@@ -21,7 +21,7 @@ function commentHTML(c) {
   const main = $("#article");
 
   if (!res) {
-    main.innerHTML = `<section class="page-hero"><div class="wrap"><h1 class="h-lg">No encontramos esta publicación.</h1><p class="lead">Puede que se haya movido o eliminado.</p><a class="btn" href="/foro" style="margin-top:20px">Volver al foro <span class="arr">${icon("arrow", 14)}</span></a></div></section>`;
+    main.innerHTML = `<section class="page-hero"><div class="wrap"><h1 class="h-lg">No encontramos esta publicación.</h1><p class="lead">Puede que se haya movido o eliminado.</p><a class="btn" href="/foro" style="margin-top:20px">Volver a noticias <span class="arr">${icon("arrow", 14)}</span></a></div></section>`;
     return;
   }
 
@@ -34,7 +34,7 @@ function commentHTML(c) {
   main.innerHTML = `
     <div class="wrap">
       <header class="article-head">
-        <nav class="crumbs"><a href="/">Inicio</a><span>/</span><a href="/foro">Foro</a><span>/</span><a href="/foro?c=${encodeURIComponent(post.category)}">${esc(post.category)}</a></nav>
+        <nav class="crumbs"><a href="/">Inicio</a><span>/</span><a href="/foro">Noticias</a><span>/</span><a href="/foro?c=${encodeURIComponent(post.category)}">${esc(post.category)}</a></nav>
         <h1 data-split>${esc(post.title)}</h1>
         <div class="byline" data-reveal>
           <span class="av">${esc(initials(post.author || "E"))}</span>
@@ -76,7 +76,7 @@ function commentHTML(c) {
         </div>
       </div>
     </div>
-    ${related.length ? `<section class="related"><div class="wrap"><div class="sec-head split"><div class="idx"><b>+</b> — Seguir leyendo</div><div><h2 class="h-lg" data-split>Publicaciones <em>relacionadas</em></h2></div><a class="btn ghost" href="/foro">Ver todo el foro <span class="arr">${icon("arrow", 14)}</span></a></div><div class="posts">${related.map(postCard).join("")}</div></div></section>` : ""}`;
+    ${related.length ? `<section class="related"><div class="wrap"><div class="sec-head split"><div class="idx"><b>+</b> — Seguir leyendo</div><div><h2 class="h-lg" data-split>Noticias <em>relacionadas</em></h2></div><a class="btn ghost" href="/foro">Ver todas las noticias <span class="arr">${icon("arrow", 14)}</span></a></div><div class="posts">${related.map(postCard).join("")}</div></div></section>` : ""}`;
 
   $("#copy").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(url); toast("Enlace copiado"); } catch { toast(url); }

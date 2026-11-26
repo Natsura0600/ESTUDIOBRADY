@@ -3,10 +3,10 @@
 
 export const CATEGORIES = [
   "Impuestos",
+  "Laboral y sueldos",
   "Monotributo",
-  "Laboral",
-  "Economía",
-  "Inversiones",
+  "Sociedades",
+  "Vencimientos",
   "Novedades del estudio",
 ];
 
@@ -17,15 +17,15 @@ export const defaultSite = () => ({
     since: 1971,
   },
   seo: {
-    title: "Estudio Brady · Contadores Públicos en Luján",
+    title: "Estudio Brady · Contadores Públicos desde 1971",
     description:
-      "Estudio contable en Luján desde 1971. Asesoramiento contable, impositivo, laboral y previsional, societario, financiero y auditoría para empresas y particulares.",
+      "Estudio contable desde 1971. Auditoría, due diligence, contabilidad, impuestos, sueldos y sociedades para empresas y particulares.",
   },
   hero: {
-    eyebrow: "Contadores Públicos · Luján, Buenos Aires",
-    title: "Contadores en Luján\ndesde 1971.",
+    eyebrow: "Auditoría · Contabilidad · Impuestos",
+    title: "Contadores Públicos\ndesde 1971.",
     subtitle:
-      "Desde 1971 asesoramos a empresas y particulares en materia contable, impositiva, laboral, societaria y financiera, con un equipo de profesionales que se adapta a los requerimientos de cada cliente.",
+      "Desde 1971 asesoramos a empresas y particulares en materia contable y auditoría, impositiva, laboral, societaria y financiera, con un equipo de profesionales que se adapta a los requerimientos de cada cliente.",
     image: "",
     ctaPrimary: "Pedir un turno",
     ctaSecondary: "Ver servicios",
@@ -33,15 +33,21 @@ export const defaultSite = () => ({
   about: {
     title: "Un estudio con trayectoria familiar",
     text:
-      "Estudio Brady nació en Luján en 1971, fundado por Edmundo Brady, y hoy lo conduce una nueva generación de socios. A lo largo de los años desarrollamos una alta capacidad de respuesta para acompañar a empresas y personas en cada etapa.\n\nNos esforzamos por adaptarnos a los requerimientos únicos de cada cliente: trabajamos con un equipo de contadores y profesionales del derecho que aborda cada caso de manera integral.",
+      "Estudio Brady nació en Luján en 1971, fundado por Edmundo Brady, y hoy lo conduce una nueva generación de socios. A lo largo de los años desarrollamos una alta capacidad de respuesta para acompañar a empresas y personas en cada etapa.\n\nNos esforzamos por adaptarnos a los requerimientos únicos de cada cliente: trabajamos con un equipo de profesionales que aborda cada caso de manera integral.",
     image: "",
     points: [
-      "Desde 1971 en Lavalle 316, Luján",
-      "Equipo interdisciplinario: contadores, abogados y escribanos",
-      "Atención a empresas y particulares",
+      "Más de cinco décadas de trayectoria",
+      "Equipo de contadores públicos",
+      "Atención a empresas y particulares, en el estudio o a distancia",
     ],
   },
   services: [
+    {
+      icon: "shield",
+      title: "Auditoría",
+      text: "Revisión independiente de estados contables y procesos para dar confianza a socios, bancos y terceros. Due diligence en la compra o venta de empresas.",
+      items: ["Auditoría de estados contables", "Due diligence", "Control interno y revisión de procesos", "Informes especiales"],
+    },
     {
       icon: "ledger",
       title: "Contabilidad",
@@ -51,8 +57,8 @@ export const defaultSite = () => ({
     {
       icon: "scale",
       title: "Asesoramiento impositivo",
-      text: "Planificación y liquidación de impuestos nacionales, provinciales y municipales.",
-      items: ["IVA y Ganancias", "Bienes Personales", "Ingresos Brutos", "Monotributo"],
+      text: "Planificación y liquidación de impuestos nacionales, provinciales y municipales, y defensa ante el fisco.",
+      items: ["IVA y Ganancias", "Bienes Personales e Ingresos Brutos", "Monotributo", "Defensa ante el fisco en sede administrativa y judicial", "Descargos, infracciones y multas"],
     },
     {
       icon: "users",
@@ -63,40 +69,37 @@ export const defaultSite = () => ({
     {
       icon: "building",
       title: "Societario",
-      text: "Constitución y funcionamiento de sociedades, con el respaldo de profesionales del derecho y escribanía.",
-      items: ["Constitución de sociedades", "Inscripciones y reformas", "Actas y asambleas", "Asesoramiento legal y notarial"],
+      text: "Constitución y funcionamiento de sociedades: inscripciones, reformas y documentación societaria.",
+      items: ["Constitución de sociedades", "Inscripciones y reformas", "Actas y asambleas", "Libros societarios"],
+    },
+    {
+      icon: "briefcase",
+      title: "Outsourcing administrativo",
+      text: "Nos ocupamos de la administración del día a día de tu empresa para que puedas enfocarte en el negocio.",
+      items: ["Gestión administrativa integral", "Facturación y pagos", "Conciliaciones bancarias", "Reportes de gestión"],
     },
     {
       icon: "chart",
-      title: "Asesoramiento financiero y administrativo",
-      text: "Herramientas de gestión y análisis para tomar decisiones con información clara.",
-      items: ["Análisis financiero", "Organización administrativa", "Costos y presupuestos", "Proyecciones"],
-    },
-    {
-      icon: "shield",
-      title: "Auditoría",
-      text: "Revisión independiente de estados contables y procesos para dar confianza a socios, bancos y terceros.",
-      items: ["Auditoría de estados contables", "Revisión de procesos", "Informes especiales", "Control interno"],
+      title: "Asesoramiento financiero",
+      text: "Acompañamiento en las decisiones financieras y de gestión, con información clara.",
+      items: ["Análisis financiero", "Costos y presupuestos", "Proyecciones"],
     },
   ],
   team: [
-    { name: "Edmundo Brady", role: "Socio fundador", bio: "", photo: "" },
-    { name: "José Brady", role: "Socio director", bio: "", photo: "" },
     { name: "Federico Brady", role: "Socio director", bio: "", photo: "" },
-    { name: "Romina Albanese", role: "Contadora Pública", bio: "", photo: "" },
-    { name: "Florencia Angelo", role: "Abogada · Escribana", bio: "", photo: "" },
+    { name: "Francisco Brady", role: "Socio director", bio: "", photo: "" },
   ],
   location: {
     address: "Lavalle 316",
     city: "B6700 · Luján, Provincia de Buenos Aires",
     mapQuery: "Estudio Brady Contadores Públicos, Lavalle 316, Luján, Buenos Aires",
     hours: [{ days: "Atención", time: "Con turno previo" }],
-    howToGet: "En el centro de Luján, a pocas cuadras de la Basílica. Llamanos para coordinar tu turno.",
+    howToGet: "Nuestras oficinas están en el centro de Luján, a pocas cuadras de la Basílica. También acompañamos a distancia a clientes de distintos puntos del país.",
   },
   contact: {
-    phone: "02323 43-0436",
-    phone2: "02323 42-2969",
-    whatsapp: "542323430436",
+    phone: "2323 422969",
+    phone2: "",
+    whatsapp: "541122476775",
     email: "",
     instagram: "https://www.instagram.com/estudio_brady/",
     facebook: "https://www.facebook.com/estudiobrady/",
@@ -111,7 +114,7 @@ export const defaultNotices = () => {
       id: "n1",
       type: "info",
       title: "Atención con turno previo",
-      text: "Para ser atendido en el estudio, coordiná tu turno llamando al 02323 43-0436.",
+      text: "Para ser atendido en el estudio, coordiná tu turno llamando al 2323 422969.",
       link: "",
       date: d(0),
       until: "",
@@ -142,26 +145,10 @@ export const defaultPosts = () => {
       comments: [],
     },
     {
-      id: "p2",
-      slug: "inflacion-y-precios-como-actualizar-tus-honorarios",
-      title: "Inflación y precios: cómo actualizar lo que cobrás sin perder clientes",
-      category: "Economía",
-      author: "Estudio Brady",
-      date: iso(4),
-      cover: "",
-      pinned: false,
-      published: true,
-      excerpt:
-        "Una guía práctica para revisar tus precios con datos, comunicar los aumentos y proteger tu margen.",
-      body:
-        "Actualizar precios es una de las decisiones que más se postergan. El problema es que cada mes que pasa sin revisar, el margen se achica sin que lo notes.\n\n## Empezá por tus costos\n\nArmá una lista simple con tus costos fijos y variables. Si no sabés cuánto te cuesta producir o prestar tu servicio, cualquier aumento es una apuesta.\n\n## Usá un índice de referencia\n\nAtar tus precios a un índice público (como el IPC) hace que el aumento sea previsible y fácil de explicar.\n\n## Comunicá con anticipación\n\nUn aviso con quince o treinta días de margen genera mucha menos fricción que un aumento sorpresa.",
-      comments: [],
-    },
-    {
       id: "p3",
       slug: "checklist-para-contratar-tu-primer-empleado",
       title: "Checklist para contratar a tu primer empleado",
-      category: "Laboral",
+      category: "Laboral y sueldos",
       author: "Estudio Brady",
       date: iso(9),
       cover: "",
@@ -171,22 +158,6 @@ export const defaultPosts = () => {
         "Alta temprana, convenio aplicable, ART y todo lo que tenés que resolver antes del primer día de trabajo.",
       body:
         "Contratar a alguien es una gran noticia para tu negocio, pero hay que hacerlo en regla desde el primer día.\n\n## Antes del ingreso\n\n1. Inscribirte como empleador en ARCA.\n2. Contratar una ART.\n3. Definir el convenio colectivo aplicable.\n4. Hacer el alta temprana en Simplificación Registral.\n\n## Todos los meses\n\n- Liquidar el recibo de sueldo.\n- Presentar el F.931 y pagar las cargas sociales.\n- Registrar el Libro de Sueldos Digital.\n\nUn error en la registración puede salir muy caro en un reclamo laboral. Si tenés dudas, consultanos antes de firmar.",
-      comments: [],
-    },
-    {
-      id: "p4",
-      slug: "plazo-fijo-fci-o-cauciones-donde-dejar-el-capital-de-trabajo",
-      title: "Plazo fijo, FCI o cauciones: dónde dejar el capital de trabajo",
-      category: "Inversiones",
-      author: "Estudio Brady",
-      date: iso(14),
-      cover: "",
-      pinned: false,
-      published: true,
-      excerpt:
-        "Comparamos liquidez, riesgo y tratamiento impositivo de las alternativas más usadas por PyMEs.",
-      body:
-        "El dinero que tu empresa necesita para operar en las próximas semanas no debería quedar inmóvil en una cuenta corriente.\n\n## Lo que hay que mirar\n\n- **Liquidez:** cuándo podés disponer del dinero.\n- **Riesgo:** qué tan estable es el rendimiento.\n- **Impuestos:** cómo impacta en Ganancias y en el impuesto a los débitos y créditos.\n\n## Nuestra recomendación\n\nSepará el capital en tramos según cuándo lo vas a usar. Lo que necesitás en días, en instrumentos de liquidez inmediata; lo que no vas a tocar en un mes o más, en alternativas a plazo.\n\n*Este contenido es informativo y no constituye una recomendación de inversión personalizada.*",
       comments: [],
     },
   ];

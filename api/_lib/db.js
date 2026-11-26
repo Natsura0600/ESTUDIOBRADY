@@ -9,6 +9,7 @@
 
 import { getJSON, putJSON } from "./store.js";
 import { defaultSite, defaultNotices, defaultPosts, postMeta } from "./defaults.js";
+import { applyContentFixes, normalizeCategory } from "./migrations.js";
 
 export const KEYS = {
   site: "site.json",
@@ -33,7 +34,7 @@ function withDefaults(saved) {
 }
 
 export async function getSite() {
-  return withDefaults(await getJSON(KEYS.site, null));
+  return applyContentFixes(withDefaults(await getJSON(KEYS.site, null)), defaultSite());
 }
 export const saveSite = (s) => putJSON(KEYS.site, s);
 
@@ -42,13 +43,13 @@ export const saveNotices = (n) => putJSON(KEYS.notices, n);
 
 export async function getIndex() {
   const idx = await getJSON(KEYS.index, null);
-  if (idx) return idx;
+  if (idx) return idx.map((p) => ({ ...p, category: normalizeCategory(p.category) }));
   return defaultPosts().map(postMeta);
 }
 
 export async function getPostById(id) {
   const post = await getJSON(KEYS.post(id), null);
-  if (post) return post;
+  if (post) return { ...post, category: normalizeCategory(post.category) };
   const seeded = await getJSON(KEYS.index, null);
   if (!seeded) return defaultPosts().find((p) => p.id === id) || null;
   return null;

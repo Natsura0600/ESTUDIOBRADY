@@ -273,7 +273,7 @@ const VIEWS = {
     const activeNotices = S.notices.filter((n) => n.active !== false && (!n.until || n.until >= new Date().toISOString().slice(0, 10))).length;
     v.innerHTML = `
       <div class="kpis">
-        <div class="kpi" data-go="posts"><div class="v">${S.posts.filter((p) => p.published).length}</div><div class="l">Publicaciones en el foro</div></div>
+        <div class="kpi" data-go="posts"><div class="v">${S.posts.filter((p) => p.published).length}</div><div class="l">Noticias publicadas</div></div>
         <div class="kpi ${S.pending.length ? "warn" : ""}" data-go="moderation"><div class="v">${S.pending.length}</div><div class="l">Comentarios por revisar</div></div>
         <div class="kpi ${unread ? "warn" : ""}" data-go="messages"><div class="v">${unread}</div><div class="l">Consultas sin leer</div></div>
         <div class="kpi" data-go="notices"><div class="v">${activeNotices}</div><div class="l">Avisos vigentes</div></div>
@@ -302,7 +302,7 @@ const VIEWS = {
 
   async posts(v, opts = {}) {
     if (opts.edit) return postEditor(v, opts.edit);
-    $("#view-title").textContent = "Foro";
+    $("#view-title").textContent = "Noticias";
     setActions(`<button class="btn sm" id="new-post">+ Nueva publicación</button>`);
     $("#new-post").onclick = () => go("posts", { edit: "new" });
     const sorted = [...S.posts].sort((a, b) => (b.pinned - a.pinned) || String(b.date).localeCompare(String(a.date)));

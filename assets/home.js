@@ -41,7 +41,7 @@ function hero(site) {
   const years = since ? new Date().getFullYear() - since : 0;
   $("#lc-year").textContent = since ? `${since} — hoy` : "";
   $("#lc-val").dataset.to = years;
-  $("#lc-since").innerHTML = since ? `${icon("star", 13, 2)} Desde ${since} en Luján` : "";
+  $("#lc-since").innerHTML = since ? `${icon("star", 13, 2)} Desde ${since}` : "";
   $("#lc-rows").innerHTML = (site.services || []).slice(0, 4)
     .map((s) => `<div><span>${esc(s.title)}</span><span class="ok">${icon("check", 13, 2)}</span></div>`).join("");
   if (!years) $(".ledger-card .lc-val").style.display = "none";
