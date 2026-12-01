@@ -7,6 +7,7 @@ export const CATEGORIES = [
   "Monotributo",
   "Sociedades",
   "Vencimientos",
+  "Actualidad",
   "Novedades del estudio",
 ];
 
@@ -89,6 +90,12 @@ export const defaultSite = () => ({
     { name: "Federico Brady", role: "Socio director", bio: "", photo: "" },
     { name: "Francisco Brady", role: "Socio director", bio: "", photo: "" },
   ],
+  careers: {
+    enabled: true,
+    title: "Sumate a nuestro equipo.",
+    text: "Si estás interesado en ser parte de Estudio Brady, te invitamos a dejarnos tu Curriculum Vitae para futuras búsquedas profesionales.",
+    areas: ["Contador/a público/a", "Estudiante / pasantía", "Auditoría", "Impuestos", "Liquidación de sueldos", "Administración"],
+  },
   location: {
     address: "Lavalle 316",
     city: "B6700 · Luján, Provincia de Buenos Aires",
@@ -179,5 +186,6 @@ export function postMeta(p) {
     excerpt: p.excerpt || "",
     commentCount: comments.filter((c) => c.status === "approved").length,
     pendingCount: comments.filter((c) => c.status === "pending").length,
+    ...(p.hasOldImages ? { hasOldImages: true } : {}),
   };
 }

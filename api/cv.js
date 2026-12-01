@@ -10,6 +10,7 @@
 import { handler, send, readBody, query, httpError, clean, uid } from "./_lib/http.js";
 import { requireAdmin } from "./_lib/auth.js";
 import { getJSON, putJSON, getObject, putObject, deleteObject } from "./_lib/store.js";
+import { getSite } from "./_lib/db.js";
 
 const INDEX = "cv/index.json";
 const MAX_BYTES = 3 * 1024 * 1024; // el límite de Vercel por pedido es 4,5 MB (en base64 ocupa ~4 MB)
@@ -34,6 +35,12 @@ export default handler({
     if (name.length < 2) throw httpError(400, "Ingresá tu nombre y apellido.");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw httpError(400, "Ingresá un email válido.");
 
+    const cfg = (await getSite()).careers || {};
+    if (cfg.enabled === false) throw httpError(403, "En este momento no estamos recibiendo CV.");
+    const areas = (cfg.areas || []).map((a) => String(a).trim()).filter(Boolean);
+    const area = clean(b.area, 60);
+    if (areas.length && !areas.includes(area)) throw httpError(400, "Elegí un área de la lista.");
+
     const f = b.file || {};
     const ext = TYPES[f.type];
     if (!ext) throw httpError(400, "Adjuntá tu CV en PDF o Word.");
@@ -53,7 +60,7 @@ export default handler({
       name,
       email,
       phone,
-      area: clean(b.area, 60),
+      area,
       message: clean(b.message, 1500),
       fileName: clean(f.name, 120).replace(/[^\w.\- áéíóúñÁÉÍÓÚÑ()]/g, "_") || `cv.${ext}`,
       ext,

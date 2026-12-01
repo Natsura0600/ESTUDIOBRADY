@@ -72,6 +72,19 @@ export async function ensureSeeded() {
   return index;
 }
 
+// Guarda muchas notas de una vez (importación): un solo índice al final.
+export async function savePostsBulk(posts) {
+  const idx = await ensureSeeded();
+  const byId = new Map(idx.map((p) => [p.id, p]));
+  for (let i = 0; i < posts.length; i += 10) {
+    await Promise.all(posts.slice(i, i + 10).map((p) => putJSON(KEYS.post(p.id), p)));
+  }
+  for (const p of posts) byId.set(p.id, postMeta(p));
+  const out = [...byId.values()];
+  await putJSON(KEYS.index, out);
+  return out;
+}
+
 export async function savePost(post) {
   const idx = await ensureSeeded();
   await putJSON(KEYS.post(post.id), post);

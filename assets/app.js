@@ -109,6 +109,7 @@ const CAT_TONES = {
   "Laboral y sueldos": ["#0a2213", "#6fd394"],
   Sociedades: ["#e6f6ec", "#0b8a3d"],
   Vencimientos: ["#031407", "#6fd394"],
+  Actualidad: ["#0b8a3d", "#e6f6ec"],
   "Novedades del estudio": ["#14ac4f", "#ffffff"],
 };
 function hash(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
@@ -123,7 +124,7 @@ export function genCover(post) {
     const bh = 30 + ((h >> (i + 2)) % 9) * 9;
     return `<rect x="${250 + i * 20}" y="${230 - bh}" width="11" height="${bh}" rx="2" fill="${fg}" opacity="${0.18 + i * 0.05}"/>`;
   }).join("");
-  const glyph = { Impuestos: "%", Monotributo: "M", "Laboral y sueldos": "§", Sociedades: "S", Vencimientos: "◷", "Novedades del estudio": "✦" }[post.category] || "§";
+  const glyph = { Impuestos: "%", Monotributo: "M", "Laboral y sueldos": "§", Sociedades: "S", Vencimientos: "◷", Actualidad: "↗", "Novedades del estudio": "✦" }[post.category] || "§";
   return `<span class="gen"><svg viewBox="0 0 400 275" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <rect width="400" height="275" fill="${bg}"/>
     ${Array.from({ length: 8 }, (_, i) => `<line x1="0" x2="400" y1="${34 * i + 20}" y2="${34 * i + 20}" stroke="${fg}" stroke-opacity=".09"/>`).join("")}
@@ -173,12 +174,13 @@ export function renderChrome({ site, notices }, active = "") {
   const metaDesc = $('meta[name="description"]');
   if (metaDesc && site.seo?.description && !metaDesc.dataset.fixed) metaDesc.content = site.seo.description;
 
+  const careersOn = site.careers?.enabled !== false;
   const links = [
     ["/#estudio", "El estudio", "estudio"],
     ["/#servicios", "Servicios", "servicios"],
     ["/foro", "Noticias", "foro"],
     ["/#ubicacion", "Ubicación", "ubicacion"],
-    ["/#rrhh", "Trabajá con nosotros", "rrhh"],
+    ...(careersOn ? [["/#rrhh", "Trabajá con nosotros", "rrhh"]] : []),
     ["/#contacto", "Contacto", "contacto"],
   ];
 

@@ -852,3 +852,7 @@ body.nav-open { overflow: hidden; }
 .cv-form .form-msg.err { color: var(--red); }
 @media (max-width: 860px) { .rrhh { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .cv-grid { grid-template-columns: 1fr; } .cv-file-btn { display: none; } }
+
+/* Noticias: paginado */
+.forum-more { grid-column: 1 / -1; display: flex; justify-content: center; padding-top: 10px; }
+.forum-more small { font-weight: 500; opacity: .65; }

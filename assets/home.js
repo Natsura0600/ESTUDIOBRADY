@@ -220,8 +220,18 @@ const CV_TYPES = ["application/pdf", "application/msword", "application/vnd.open
 function cvForm(site) {
   const form = $("#cv-form");
   if (!form) return;
-  const areas = ["Contador/a público/a", "Estudiante / pasantía", "Administración", ...(site.services || []).map((s) => s.title), "Otra"];
-  $("#cv-area").innerHTML = [...new Set(areas)].map((a) => `<option>${esc(a)}</option>`).join("");
+  const cfg = site.careers || {};
+  if (cfg.enabled === false) return $("#rrhh")?.remove();
+  // Título: las dos últimas palabras van en verde, como el resto de los títulos del sitio.
+  if (cfg.title) {
+    const words = String(cfg.title).trim().split(/\s+/);
+    const cut = Math.max(1, words.length - 2);
+    $("#cv-title").innerHTML = words.length > 2 ? `${esc(words.slice(0, cut).join(" "))} <em>${esc(words.slice(cut).join(" "))}</em>` : esc(cfg.title);
+  }
+  if (cfg.text) $("#cv-text").textContent = cfg.text;
+  const areas = [...new Set((cfg.areas || []).map((a) => String(a).trim()).filter(Boolean))];
+  if (areas.length) $("#cv-area").innerHTML = areas.map((a) => `<option>${esc(a)}</option>`).join("");
+  else $("#cv-area-wrap").remove();
   const fileIn = $("#cv-file");
   const fileName = $("#cv-file-name");
   const drop = $("#cv-drop");

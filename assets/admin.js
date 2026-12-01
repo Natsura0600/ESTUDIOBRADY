@@ -125,6 +125,19 @@ const SCHEMAS = {
       ] },
     ] }],
   },
+  careers: {
+    title: "Recursos Humanos",
+    cards: [
+      { title: "Sección “Sumate a nuestro equipo”", hint: "Aparece en la portada, antes de Contacto. Los CV que llegan se ven en Postulaciones.", fields: [
+        { k: "careers.enabled", label: "Mostrar la sección y recibir CV", type: "bool" },
+        { k: "careers.title", label: "Título", full: true, hint: "La última palabra o frase va en verde. Ej: Sumate a nuestro equipo." },
+        { k: "careers.text", label: "Texto", type: "textarea", full: true },
+      ] },
+      { title: "¿En qué se puede postular la gente?", hint: "Un puesto o área por renglón. Es la lista que ve el postulante en “Área de interés”. El orden es el mismo que acá.", fields: [
+        { k: "careers.areas", label: "Puestos / áreas", type: "strings", full: true },
+      ] },
+    ],
+  },
   location: {
     title: "Ubicación y horarios",
     cards: [
@@ -301,10 +314,73 @@ const VIEWS = {
     }));
   },
 
+  async import(v) {
+    $("#view-title").textContent = "Importar novedades";
+    setActions(`<button class="btn ghost sm" id="imp-back">← Volver a Noticias</button>`);
+    $("#imp-back").onclick = () => { S.importRun = false; go("posts"); };
+    v.innerHTML = `
+      <div class="card"><h2>Novedades del sitio anterior</h2>
+        <p class="hint">Trae todas las notas publicadas en <b>estudiobrady.com/novedades</b> (con su fecha, texto e imágenes) a la sección Noticias. Las notas ya importadas no se vuelven a traer ni se pisan.</p>
+        <p class="hint" style="margin:0">El sitio anterior limita la cantidad de pedidos y a veces pide esperar hasta una hora. El avance queda guardado: podés cerrar esta pantalla y volver a tocar <b>Continuar</b> más tarde.</p>
+      </div>
+      <div class="card" id="imp-status"><p class="hint" style="margin:0">Cargando…</p></div>
+      <div class="card" id="imp-samples" hidden></div>
+      <div class="card"><h2 style="font-size:18px">Registro</h2><div id="imp-log" class="imp-log"></div></div>`;
+
+    const fmtWait = (ms) => { const m = Math.ceil(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    let st;
+    const paint = () => {
+      const total = st.total || 0;
+      const pct = st.done && !st.pendingImages ? 100 : total ? Math.min(99, Math.round((st.imported / total) * 90 + (st.done ? 10 * (1 - Math.min(1, st.pendingImages / Math.max(1, st.imported))) : 0))) : 0;
+      const waiting = st.retryAt > Date.now();
+      const finished = st.done && !st.pendingImages && st.linksDone;
+      const phase = finished ? "¡Importación completa!" : waiting ? `Esperando al sitio anterior: se retoma en ${fmtWait(st.retryAt - Date.now())} (${new Date(st.retryAt).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })})`
+        : !st.done ? "Trayendo notas…" : st.pendingImages ? "Copiando imágenes…" : "Actualizando enlaces…";
+      $("#imp-status").innerHTML = `
+        <div class="imp-head"><h2 style="margin:0">${st.imported}${total ? ` de ${total}` : ""} notas importadas</h2>
+          ${finished ? "" : S.importRun ? `<button class="btn ghost sm" id="imp-stop">Pausar</button>` : `<button class="btn sm" id="imp-go">${st.imported ? "Continuar importación" : "Empezar importación"}</button>`}</div>
+        <div class="imp-bar"><i style="width:${pct}%"></i></div>
+        <p class="hint" style="margin:10px 0 0">${S.importRun || waiting || finished ? esc(phase) : "En pausa."}${st.done && st.pendingImages ? ` Faltan copiar imágenes de ${st.pendingImages} notas.` : ""}</p>`;
+      $("#imp-go")?.addEventListener("click", run);
+      $("#imp-stop")?.addEventListener("click", () => { S.importRun = false; paint(); });
+      $("#imp-log").innerHTML = (st.log || []).map((l) => `<div><span>${esc(fmtDate(l.slice(0, 24)))} ${esc(new Date(l.slice(0, 24)).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }))}</span>${esc(l.slice(25))}</div>`).join("") || `<p class="hint" style="margin:0">Todavía no se importó nada.</p>`;
+      const sm = $("#imp-samples");
+      sm.hidden = !st.samples?.length;
+      if (st.samples?.length) {
+        sm.innerHTML = `<h2 style="font-size:18px">Notas de ejemplo</h2><p class="hint">Quedan ${st.samples.length} notas de ejemplo de la primera versión del sitio: ${st.samples.map((s) => `“${esc(s.title)}”`).join(", ")}.</p><button class="btn danger sm" id="imp-rm">Eliminar notas de ejemplo</button>`;
+        $("#imp-rm").onclick = async () => {
+          if (!confirm("¿Eliminar las notas de ejemplo y sus comentarios? No se puede deshacer.")) return;
+          st = await call("/api/import", { method: "POST", body: { action: "remove-samples" } });
+          await loadPosts(); badges(); paint(); toast("Notas de ejemplo eliminadas");
+        };
+      }
+    };
+    async function run() {
+      S.importRun = true;
+      paint();
+      while (S.importRun && S.view === "import") {
+        if (st.retryAt > Date.now()) { paint(); await sleep(Math.min(30000, st.retryAt - Date.now() + 1000)); if (st.retryAt <= Date.now()) st.retryAt = 0; continue; }
+        const action = !st.done ? "posts" : st.pendingImages ? "images" : !st.linksDone ? "links" : null;
+        if (!action) break;
+        try { st = await call("/api/import", { method: "POST", body: { action } }); }
+        catch { S.importRun = false; break; }
+        paint();
+        await sleep(1500);
+      }
+      S.importRun = false;
+      await loadPosts(); badges();
+      if (S.view === "import") { paint(); if (st.done && !st.pendingImages && st.linksDone) toast("Importación completa"); }
+    }
+    st = await call("/api/import");
+    paint();
+  },
+
   async posts(v, opts = {}) {
     if (opts.edit) return postEditor(v, opts.edit);
     $("#view-title").textContent = "Noticias";
-    setActions(`<button class="btn sm" id="new-post">+ Nueva publicación</button>`);
+    setActions(`<button class="btn ghost sm" id="go-import">Importar del sitio anterior</button><button class="btn sm" id="new-post">+ Nueva publicación</button>`);
+    $("#go-import").onclick = () => go("import");
     $("#new-post").onclick = () => go("posts", { edit: "new" });
     const sorted = [...S.posts].sort((a, b) => (b.pinned - a.pinned) || String(b.date).localeCompare(String(a.date)));
     v.innerHTML = sorted.length

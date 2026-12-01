@@ -1,6 +1,7 @@
 import { $, $$, esc, icon, loadSite, renderChrome, observeReveals, postCard, coverHTML, fmtDate } from "./app.js";
 
-const state = { cat: new URLSearchParams(location.search).get("c") || "Todas", q: "" };
+const PAGE = 12;
+const state = { cat: new URLSearchParams(location.search).get("c") || "Todas", q: "", limit: PAGE };
 let posts = [];
 let categories = [];
 
@@ -27,11 +28,14 @@ function render() {
         </div>
       </a>`
     : "";
-  const items = showFeature ? rest : filtered;
+  const all = showFeature ? rest : filtered;
+  const items = all.slice(0, state.limit);
+  const more = all.length - items.length;
   $("#list").innerHTML = items.length
-    ? items.map(postCard).join("")
+    ? items.map(postCard).join("") + (more > 0 ? `<div class="forum-more"><button class="btn ghost" id="more">Ver más noticias <small>(${more} más)</small> <span class="arr">${icon("arrow", 14)}</span></button></div>` : "")
     : showFeature ? "" : `<div class="forum-empty">${icon("search", 28)}<p style="margin-top:12px">No encontramos publicaciones${state.q ? ` para “${esc(state.q)}”` : " en esta categoría"}.</p></div>`;
   observeReveals($("main"));
+  $("#more")?.addEventListener("click", () => { state.limit += PAGE; render(); });
 
   const url = new URL(location.href);
   if (state.cat === "Todas") url.searchParams.delete("c"); else url.searchParams.set("c", state.cat);
@@ -50,10 +54,10 @@ function render() {
   $("#cats").innerHTML = ["Todas", ...categories.filter(count)]
     .map((c) => `<button role="tab" data-c="${esc(c)}">${esc(c)}<small>${c === "Todas" ? posts.length : count(c)}</small></button>`)
     .join("");
-  $$("#cats button").forEach((b) => b.addEventListener("click", () => { state.cat = b.dataset.c; render(); }));
+  $$("#cats button").forEach((b) => b.addEventListener("click", () => { state.cat = b.dataset.c; state.limit = PAGE; render(); }));
 
   let t;
-  $("#q").addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value.trim(); render(); }, 180); });
+  $("#q").addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value.trim(); state.limit = PAGE; render(); }, 180); });
 
   $("#side-notices").innerHTML = data.notices.length
     ? data.notices.slice(0, 4).map((n) => `<div class="mini-notice"><span class="chip ${esc(n.type)}">${esc(n.type)}</span><b>${esc(n.title)}</b><span>${fmtDate(n.date)}</span></div>`).join("")
