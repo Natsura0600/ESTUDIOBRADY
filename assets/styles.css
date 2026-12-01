@@ -817,3 +817,9 @@ body.nav-open { overflow: hidden; }
 .side-social a:hover { background: var(--brand); color: var(--black); box-shadow: none; }
 .side-social svg { color: var(--green); }
 .side-social a:hover svg { color: var(--black); }
+
+/* Crédito del desarrollador en el pie */
+.foot-bottom .credit { flex-basis: 100%; text-align: center; padding-top: 14px; margin-top: 4px; border-top: 1px dashed var(--line); font-size: 12.5px; }
+.foot-bottom .credit a { color: var(--ink-2); font-weight: 600; transition: color .3s; }
+.foot-bottom .credit a:hover { color: var(--green); }
+@media (max-width: 640px) { .site-footer { padding-bottom: 96px; } }

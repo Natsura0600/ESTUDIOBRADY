@@ -255,6 +255,7 @@ export function renderChrome({ site, notices }, active = "") {
         <div class="foot-bottom">
           <span>© ${year} ${esc(b.name)}. Todos los derechos reservados.</span>
           <span>La información publicada es de carácter general y no reemplaza el asesoramiento profesional.</span>
+          <span class="credit">Sitio web realizado por <a href="https://cosoluciones.vercel.app" target="_blank" rel="noopener">CO Soluciones ↗</a></span>
         </div>
       </div>
     </footer>
