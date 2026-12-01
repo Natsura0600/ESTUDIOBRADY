@@ -178,6 +178,7 @@ export function renderChrome({ site, notices }, active = "") {
     ["/#servicios", "Servicios", "servicios"],
     ["/foro", "Noticias", "foro"],
     ["/#ubicacion", "Ubicación", "ubicacion"],
+    ["/#rrhh", "Trabajá con nosotros", "rrhh"],
     ["/#contacto", "Contacto", "contacto"],
   ];
 

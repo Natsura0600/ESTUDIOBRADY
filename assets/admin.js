@@ -8,6 +8,7 @@ const S = {
   notices: [],
   pending: [],
   messages: [],
+  cvs: [],
   storage: "",
   view: "dash",
 };
@@ -371,6 +372,36 @@ const VIEWS = {
     ], dirty);
   },
 
+  async cvs(v) {
+    $("#view-title").textContent = "Postulaciones";
+    setActions(`<button class="btn ghost sm" id="reload-cv">Actualizar</button>`);
+    $("#reload-cv").onclick = async () => { await loadCvs(); badges(); VIEWS.cvs(v); };
+    if (!S.cvs.length) { v.innerHTML = `<div class="empty"><b>Sin postulaciones</b>Cuando alguien envíe su CV desde “Trabajá con nosotros”, aparece acá.</div>`; return; }
+    const kb = (n) => (n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB");
+    v.innerHTML = S.cvs.map((c) => `
+      <div class="cmt ${c.read ? "" : "unread"}" data-id="${esc(c.id)}">
+        <div class="cmt-head"><b>${esc(c.name)}</b><span>${esc(c.area || "Sin área")} · ${fmtDate(c.date)} · ${timeAgo(c.date)}</span></div>
+        <div class="cmt-head"><a href="mailto:${esc(c.email)}?subject=${encodeURIComponent("Tu postulación en " + S.site.brand.name)}">${esc(c.email)}</a>${c.phone ? `<a href="https://wa.me/${esc(c.phone.replace(/\D/g, ""))}" target="_blank" rel="noopener">WhatsApp ${esc(c.phone)}</a>` : ""}</div>
+        ${c.message ? `<p>${esc(c.message)}</p>` : ""}
+        <div class="acts">
+          <a class="btn sm" href="/api/cv?id=${encodeURIComponent(c.id)}" download data-dl>Descargar CV <small style="opacity:.7;font-weight:500">· ${esc(c.ext.toUpperCase())}, ${kb(c.size)}</small></a>
+          <button class="btn ghost sm" data-read>${c.read ? "Marcar como no leída" : "Marcar como leída"}</button>
+          <button class="btn danger sm" data-del>Eliminar</button>
+        </div>
+      </div>`).join("");
+    $$(".cmt", v).forEach((box) => {
+      const c = S.cvs.find((x) => x.id === box.dataset.id);
+      const setRead = async (read) => { c.read = read; await call("/api/cv", { method: "PATCH", body: { id: c.id, read } }); badges(); VIEWS.cvs(v); };
+      $("[data-dl]", box).addEventListener("click", () => { if (!c.read) setTimeout(() => setRead(true), 400); });
+      $("[data-read]", box).onclick = () => setRead(!c.read);
+      $("[data-del]", box).onclick = async () => {
+        if (!confirm(`¿Eliminar la postulación de ${c.name} y su CV? No se puede deshacer.`)) return;
+        await call(`/api/cv?id=${encodeURIComponent(c.id)}`, { method: "DELETE" });
+        S.cvs = S.cvs.filter((x) => x.id !== c.id); badges(); VIEWS.cvs(v);
+      };
+    });
+  },
+
   async messages(v) {
     $("#view-title").textContent = "Consultas";
     setActions(`<button class="btn ghost sm" id="reload-msg">Actualizar</button>`);
@@ -579,8 +610,9 @@ function storageBadge() {
 async function loadPosts() { const r = await call("/api/posts"); S.posts = r.posts; }
 async function loadPending() { S.pending = (await call("/api/comments")).pending; }
 async function loadMessages() { S.messages = (await call("/api/contact")).messages; }
+async function loadCvs() { S.cvs = (await call("/api/cv")).cvs; }
 async function loadAll() {
-  const [site, notices] = await Promise.all([call("/api/site?fresh=1"), call("/api/notices"), loadPosts(), loadPending(), loadMessages()]);
+  const [site, notices] = await Promise.all([call("/api/site?fresh=1"), call("/api/notices"), loadPosts(), loadPending(), loadMessages(), loadCvs()]);
   S.site = clone(site.site);
   S.categories = site.categories;
   S.notices = notices.notices;
@@ -591,6 +623,7 @@ function badges() {
   $("#b-posts").textContent = S.posts.length || "";
   $("#b-mod").textContent = S.pending.length || "";
   $("#b-msg").textContent = S.messages.filter((m) => !m.read).length || "";
+  $("#b-cv").textContent = S.cvs.filter((c) => !c.read).length || "";
 }
 
 async function go(view, opts) {

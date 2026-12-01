@@ -215,6 +215,67 @@ function contactForm(site) {
   });
 }
 
+// Recursos Humanos: postulación con CV adjunto (se guarda en el panel).
+const CV_TYPES = ["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"];
+function cvForm(site) {
+  const form = $("#cv-form");
+  if (!form) return;
+  const areas = ["Contador/a público/a", "Estudiante / pasantía", "Administración", ...(site.services || []).map((s) => s.title), "Otra"];
+  $("#cv-area").innerHTML = [...new Set(areas)].map((a) => `<option>${esc(a)}</option>`).join("");
+  const fileIn = $("#cv-file");
+  const fileName = $("#cv-file-name");
+  const drop = $("#cv-drop");
+  const out = $("#cv-out");
+  const showFile = () => {
+    const f = fileIn.files[0];
+    out.textContent = ""; out.className = "form-msg";
+    fileName.textContent = f ? f.name : "Adjuntá tu CV";
+    drop.classList.toggle("has-file", Boolean(f));
+  };
+  fileIn.addEventListener("change", showFile);
+  ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("drag"); }));
+  ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove("drag")));
+  drop.addEventListener("drop", (e) => { e.preventDefault(); if (e.dataTransfer.files.length) { fileIn.files = e.dataTransfer.files; showFile(); } });
+
+  const fail = (msg) => { out.className = "form-msg err"; out.textContent = msg; };
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const f = fileIn.files[0];
+    if (String(fd.get("name") || "").trim().length < 2) return fail("Ingresá tu nombre y apellido.");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(fd.get("email") || ""))) return fail("Ingresá un email válido.");
+    if (!f) return fail("Adjuntá tu CV.");
+    const type = CV_TYPES.includes(f.type) ? f.type
+      : /\.pdf$/i.test(f.name) ? CV_TYPES[0] : /\.docx$/i.test(f.name) ? CV_TYPES[2] : /\.doc$/i.test(f.name) ? CV_TYPES[1] : "";
+    if (!type) return fail("El CV tiene que ser PDF o Word.");
+    if (f.size > 3 * 1024 * 1024) return fail("El CV supera los 3 MB. Probá exportarlo en PDF más liviano.");
+    const btn = $("button[type=submit]", form);
+    btn.disabled = true;
+    out.className = "form-msg";
+    out.textContent = "Enviando…";
+    try {
+      const data = await new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(String(fr.result).split(",")[1]);
+        fr.onerror = () => reject(new Error("No se pudo leer el archivo."));
+        fr.readAsDataURL(f);
+      });
+      const body = Object.fromEntries([...fd.entries()].filter(([k]) => k !== "file"));
+      body.file = { name: f.name, type, data };
+      await api("/api/cv", { method: "POST", body });
+      form.reset();
+      showFile();
+      out.className = "form-msg ok";
+      out.textContent = "¡Gracias! Recibimos tu CV y lo vamos a tener en cuenta para futuras búsquedas.";
+      toast("CV enviado");
+    } catch (err) {
+      fail(err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
 (async function init() {
   fillIcons();
   try {
@@ -223,7 +284,7 @@ function contactForm(site) {
     renderChrome(data);
     const steps = [
       () => hero(site), () => about(site), () => team(site), () => services(site),
-      () => homePosts(data.posts), () => renderLocation(site), () => contactForm(site),
+      () => homePosts(data.posts), () => renderLocation(site), () => cvForm(site), () => contactForm(site),
     ];
     for (const step of steps) {
       try { step(); } catch (err) { console.error(err); }

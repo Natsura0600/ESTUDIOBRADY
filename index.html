@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/styles.css?v=202612010000">
+<link rel="stylesheet" href="/assets/styles.css?v=202612010100">
 <meta name="theme-color" content="#031407">
 <title>Estudio Brady · Contadores Públicos desde 1971</title>
 <meta name="description" content="Asesoramiento contable, impositivo y laboral para monotributistas, profesionales y PyMEs.">
@@ -121,11 +121,43 @@
     </div>
   </section>
 
+  <!-- RECURSOS HUMANOS -->
+  <section class="section tight bg-mint" id="rrhh">
+    <div class="wrap rrhh">
+      <div class="rrhh-intro">
+        <span class="eyebrow">§05 · Recursos Humanos</span>
+        <h2 class="h-lg" data-split style="margin:18px 0 20px">Sumate a <em>nuestro equipo.</em></h2>
+        <p class="lead" data-reveal>Si estás interesado en ser parte de Estudio Brady, te invitamos a dejarnos tu Curriculum Vitae para futuras búsquedas profesionales.</p>
+      </div>
+      <form class="cv-form" id="cv-form" novalidate data-reveal>
+        <div class="cv-grid">
+          <label class="in"><span>Nombre y apellido</span><input name="name" required autocomplete="name"></label>
+          <label class="in"><span>Email</span><input name="email" type="email" required autocomplete="email"></label>
+          <label class="in"><span>Teléfono <small>· opcional</small></span><input name="phone" autocomplete="tel"></label>
+          <label class="in"><span>Área de interés</span><select name="area" id="cv-area"></select></label>
+          <label class="in full"><span>Contanos sobre vos <small>· opcional</small></span><textarea name="message" rows="3" maxlength="1500"></textarea></label>
+          <label class="cv-file full" id="cv-drop">
+            <input type="file" name="file" id="cv-file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
+            <span class="cv-file-ic" data-ic="receipt"></span>
+            <span class="cv-file-txt"><b id="cv-file-name">Adjuntá tu CV</b><small>PDF o Word, hasta 3 MB</small></span>
+            <span class="cv-file-btn">Elegir archivo</span>
+          </label>
+        </div>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="cv-actions">
+          <button class="btn" type="submit">Envianos tu CV <span class="arr" data-ic="arrowUR"></span></button>
+          <p class="cv-note">Usamos tus datos solo para búsquedas del estudio.</p>
+        </div>
+        <p class="form-msg" id="cv-out" role="status"></p>
+      </form>
+    </div>
+  </section>
+
   <!-- CONTACTO -->
   <section class="section bg-forest" id="contacto">
     <div class="wrap contact-wrap">
       <div>
-        <span class="eyebrow">§05 · Contacto</span>
+        <span class="eyebrow">§06 · Contacto</span>
         <h2 class="h-lg" data-split style="margin:18px 0 22px">Contanos tu caso, <em>te respondemos a la brevedad.</em></h2>
         <p class="lead" data-reveal>Dejanos tus datos y el tema de la consulta. Te contactamos para coordinar un turno en el estudio.</p>
         <div class="contact-direct" id="contact-direct" data-reveal></div>
@@ -146,6 +178,6 @@
 
 <div id="chrome-bottom"></div>
 <noscript><p style="padding:20px;text-align:center">Activá JavaScript para ver el sitio completo.</p></noscript>
-<script type="module" src="/assets/home.js?v=202612010000"></script>
+<script type="module" src="/assets/home.js?v=202612010100"></script>
 </body>
 </html>
