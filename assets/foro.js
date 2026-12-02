@@ -70,6 +70,7 @@ function render() {
   if (!["Todas", ...categories].includes(state.cat)) state.cat = "Todas";
   render();
   observeReveals();
+  document.body.classList.add("ready"); // avisa que terminó de cargar (oculta la pantalla de carga)
   } catch (e) {
     console.error(e);
     const m = document.querySelector("main");

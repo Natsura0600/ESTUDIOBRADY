@@ -22,6 +22,7 @@ function commentHTML(c) {
 
   if (!res) {
     main.innerHTML = `<section class="page-hero"><div class="wrap"><h1 class="h-lg">No encontramos esta publicación.</h1><p class="lead">Puede que se haya movido o eliminado.</p><a class="btn" href="/foro" style="margin-top:20px">Volver a noticias <span class="arr">${icon("arrow", 14)}</span></a></div></section>`;
+    document.body.classList.add("ready");
     return;
   }
 
@@ -112,6 +113,7 @@ function commentHTML(c) {
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
   observeReveals();
+  document.body.classList.add("ready"); // avisa que terminó de cargar (oculta la pantalla de carga)
   } catch (e) {
     console.error(e);
     const m = document.querySelector("main");

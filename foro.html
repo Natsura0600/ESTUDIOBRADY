@@ -9,12 +9,38 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/styles.css?v=202612020000">
+<link rel="stylesheet" href="/assets/styles.css?v=202612020100">
 <meta name="theme-color" content="#031407">
 <title>Noticias de la actualidad | Estudio Brady</title>
 <meta name="description" content="Noticias de la actualidad impositiva, laboral y societaria, por Estudio Brady.">
 </head>
 <body>
+<div class="page-loader" id="page-loader" role="status" aria-live="polite">
+  <div class="pl-inner">
+    <svg class="pl-mark" viewBox="195.03 194.86 233.73 194.86" aria-hidden="true"><path class="pl-fill" d="M 395.8 333.2 C 383.6 346.1 362.7 345.4 350.1 332.8 L 289.7 272.4 C 289.4 272.0 289.0 271.7 288.6 271.3 C 288.6 271.2 288.5 271.1 288.5 271.0 C 288.2 270.7 287.9 270.4 287.6 270.1 L 287.6 270.1 C 278.5 258.5 278.5 242.2 287.6 230.6 L 287.6 230.6 C 287.9 230.2 288.2 229.9 288.5 229.5 C 288.5 229.5 288.6 229.4 288.6 229.4 C 289.0 229.0 289.4 228.6 289.7 228.2 C 295.6 222.3 303.5 219.0 311.8 219.0 C 320.4 219.0 328.5 222.5 334.4 228.7 C 346.4 241.1 345.3 261.1 333.1 273.3 L 331.0 275.4 C 330.5 275.9 330.5 276.6 331.0 277.1 L 346.4 292.6 C 346.9 293.0 347.6 293.0 348.1 292.6 L 350.1 290.5 C 362.7 277.9 383.6 277.2 395.8 290.1 C 407.3 302.1 407.3 321.2 395.8 333.2 M 418.1 279.0 C 405.5 261.9 385.8 254.4 367.0 256.6 C 368.8 240.3 363.5 223.5 351.1 211.1 C 340.6 200.6 326.7 194.8 311.8 194.8 C 297.0 194.8 283.1 200.6 272.6 211.1 C 271.9 211.7 271.3 212.4 270.6 213.1 C 268.7 215.2 267.0 217.5 265.5 219.8 C 265.0 220.5 264.5 221.3 264.0 222.1 C 257.8 232.6 255.4 244.8 256.7 256.6 C 238.0 254.4 218.3 261.9 205.7 278.8 C 191.3 298.3 191.4 325.7 206.1 345.0 C 217.1 359.6 233.7 367.2 250.5 367.2 C 256.6 367.2 262.8 366.2 268.7 364.1 L 293.9 389.3 C 294.3 389.8 295.1 389.8 295.6 389.3 L 311.0 373.9 C 311.5 373.4 311.5 372.6 311.0 372.2 L 273.4 334.6 C 273.0 334.1 272.2 334.1 271.8 334.6 C 270.2 336.0 268.5 337.3 266.7 338.4 C 252.7 347.0 234.2 343.3 224.5 329.0 C 217.4 318.7 217.4 304.6 224.5 294.3 C 235.9 277.5 259.0 276.0 272.6 289.6 L 334.0 350.9 C 344.8 361.7 359.0 367.1 373.2 367.1 C 389.6 367.1 406.1 359.9 417.2 345.5 C 432.2 326.2 432.6 298.6 418.1 279.0 "/><path class="pl-line" pathLength="1" d="M 395.8 333.2 C 383.6 346.1 362.7 345.4 350.1 332.8 L 289.7 272.4 C 289.4 272.0 289.0 271.7 288.6 271.3 C 288.6 271.2 288.5 271.1 288.5 271.0 C 288.2 270.7 287.9 270.4 287.6 270.1 L 287.6 270.1 C 278.5 258.5 278.5 242.2 287.6 230.6 L 287.6 230.6 C 287.9 230.2 288.2 229.9 288.5 229.5 C 288.5 229.5 288.6 229.4 288.6 229.4 C 289.0 229.0 289.4 228.6 289.7 228.2 C 295.6 222.3 303.5 219.0 311.8 219.0 C 320.4 219.0 328.5 222.5 334.4 228.7 C 346.4 241.1 345.3 261.1 333.1 273.3 L 331.0 275.4 C 330.5 275.9 330.5 276.6 331.0 277.1 L 346.4 292.6 C 346.9 293.0 347.6 293.0 348.1 292.6 L 350.1 290.5 C 362.7 277.9 383.6 277.2 395.8 290.1 C 407.3 302.1 407.3 321.2 395.8 333.2 M 418.1 279.0 C 405.5 261.9 385.8 254.4 367.0 256.6 C 368.8 240.3 363.5 223.5 351.1 211.1 C 340.6 200.6 326.7 194.8 311.8 194.8 C 297.0 194.8 283.1 200.6 272.6 211.1 C 271.9 211.7 271.3 212.4 270.6 213.1 C 268.7 215.2 267.0 217.5 265.5 219.8 C 265.0 220.5 264.5 221.3 264.0 222.1 C 257.8 232.6 255.4 244.8 256.7 256.6 C 238.0 254.4 218.3 261.9 205.7 278.8 C 191.3 298.3 191.4 325.7 206.1 345.0 C 217.1 359.6 233.7 367.2 250.5 367.2 C 256.6 367.2 262.8 366.2 268.7 364.1 L 293.9 389.3 C 294.3 389.8 295.1 389.8 295.6 389.3 L 311.0 373.9 C 311.5 373.4 311.5 372.6 311.0 372.2 L 273.4 334.6 C 273.0 334.1 272.2 334.1 271.8 334.6 C 270.2 336.0 268.5 337.3 266.7 338.4 C 252.7 347.0 234.2 343.3 224.5 329.0 C 217.4 318.7 217.4 304.6 224.5 294.3 C 235.9 277.5 259.0 276.0 272.6 289.6 L 334.0 350.9 C 344.8 361.7 359.0 367.1 373.2 367.1 C 389.6 367.1 406.1 359.9 417.2 345.5 C 432.2 326.2 432.6 298.6 418.1 279.0 "/></svg>
+    <span class="pl-bar"><i></i></span>
+    <span class="sr-only">Cargando…</span>
+  </div>
+</div>
+<script>
+/* Pantalla de carga con el trébol de la marca: se va cuando la página avisa que terminó ("ready"). */
+(function () {
+  var el = document.getElementById("page-loader"), t0 = Date.now(), MIN = 900, MAX = 10000;
+  document.documentElement.classList.add("is-loading");
+  function done() {
+    var wait = Math.max(0, MIN - (Date.now() - t0));
+    setTimeout(function () {
+      el.classList.add("pl-out");
+      document.documentElement.classList.remove("is-loading");
+      setTimeout(function () { el.remove(); }, 700);
+    }, wait);
+  }
+  var mo = new MutationObserver(function () { if (document.body.classList.contains("ready")) { mo.disconnect(); done(); } });
+  mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  setTimeout(function () { mo.disconnect(); done(); }, MAX);
+})();
+</script>
+
 <div id="chrome-top"></div>
 <main>
   <section class="page-hero">
@@ -57,6 +83,6 @@
   </div>
 </main>
 <div id="chrome-bottom"></div>
-<script type="module" src="/assets/foro.js?v=202612020000"></script>
+<script type="module" src="/assets/foro.js?v=202612020100"></script>
 </body>
 </html>

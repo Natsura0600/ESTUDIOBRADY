@@ -134,7 +134,10 @@ export function genCover(post) {
     <text x="22" y="250" font-family="Albert Sans, system-ui, sans-serif" font-weight="800" font-size="120" fill="${fg}" opacity=".16">${esc(glyph)}</text>
   </svg></span>`;
 }
-export const coverHTML = (p) => (p.cover ? `<img src="${esc(p.cover)}" alt="" loading="lazy">` : genCover(p));
+// Mientras carga la portada se ve el trébol de fondo; si falla, queda el trébol en vez del ícono roto.
+export const coverHTML = (p) => (p.cover
+  ? `<img src="${esc(p.cover)}" alt="" loading="lazy" decoding="async" class="lazy-img" onload="this.classList.add('ok')" onerror="this.parentNode.classList.add('noimg');this.remove()">`
+  : genCover(p));
 
 export function postCard(p, i = 0) {
   return `<a class="post-card" href="/post?s=${encodeURIComponent(p.slug)}" data-reveal style="--d:${(i % 3) * 0.08}s">

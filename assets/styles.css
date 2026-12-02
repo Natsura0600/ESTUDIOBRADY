@@ -856,3 +856,34 @@ body.nav-open { overflow: hidden; }
 /* Noticias: paginado */
 .forum-more { grid-column: 1 / -1; display: flex; justify-content: center; padding-top: 10px; }
 .forum-more small { font-weight: 500; opacity: .65; }
+
+/* ---------- Pantalla de carga (trébol de la marca) ---------- */
+.page-loader { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--paper, #fff); transition: opacity .6s ease, visibility 0s .6s; }
+.page-loader.pl-out { opacity: 0; visibility: hidden; }
+.is-loading, .is-loading body { overflow: hidden; }
+.pl-inner { display: grid; justify-items: center; gap: 26px; }
+.pl-mark { width: 96px; height: auto; overflow: visible; }
+.pl-line { fill: none; stroke: #14ac4f; stroke-width: 2.4; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: plDraw 2.4s cubic-bezier(.65,0,.35,1) infinite; }
+.pl-fill { fill: #14ac4f; opacity: 0; transform-origin: center; transform-box: fill-box; animation: plFill 2.4s cubic-bezier(.65,0,.35,1) infinite; }
+.pl-bar { position: relative; width: 120px; height: 3px; border-radius: 3px; background: #e6f6ec; overflow: hidden; }
+.pl-bar i { position: absolute; inset: 0; width: 40%; border-radius: inherit; background: #14ac4f; animation: plBar 1.2s ease-in-out infinite; }
+.page-loader.pl-out .pl-mark { transform: scale(.92); transition: transform .6s ease; }
+@keyframes plDraw { 0% { stroke-dashoffset: 1; opacity: 1; } 45% { stroke-dashoffset: 0; opacity: 1; } 60% { stroke-dashoffset: 0; opacity: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes plFill { 0%, 38% { opacity: 0; transform: scale(.96); } 55% { opacity: 1; transform: scale(1); } 85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.02); } }
+@keyframes plBar { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+@media (prefers-reduced-motion: reduce) {
+  .pl-line { display: none; }
+  .pl-fill { animation: none !important; opacity: 1; }
+  .pl-bar i { animation-duration: 2.4s !important; animation-iteration-count: infinite !important; }
+}
+
+/* Portadas: trébol de fondo mientras cargan y aparición suave */
+.post-card .cover, .article-cover { background: var(--mint) url("/assets/img/emblema-verde.svg") center / 64px auto no-repeat; }
+.post-card .cover::after, .article-cover::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%) -150% 0 / 200% 100% no-repeat; animation: coverShine 1.6s ease-in-out infinite; }
+.post-card .cover:has(img.ok)::after, .post-card .cover:has(.gen)::after, .article-cover:has(img.ok)::after, .article-cover:has(.gen)::after { display: none; }
+.post-card .cover:has(.gen), .article-cover:has(.gen) { background-image: none; }
+.lazy-img { opacity: 0; transition: opacity .6s ease, transform 1.2s var(--ease-out) !important; }
+.lazy-img.ok { opacity: 1; }
+.article-cover { position: relative; }
+@keyframes coverShine { to { background-position: 250% 0; } }
+.post-card .cover.noimg::after, .article-cover.noimg::after { display: none; }
