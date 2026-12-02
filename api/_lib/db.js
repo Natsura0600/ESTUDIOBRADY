@@ -17,6 +17,7 @@ export const KEYS = {
   index: "posts/index.json",
   post: (id) => `posts/${id}.json`,
   messages: "messages.json",
+  deleted: "posts/deleted.json",
 };
 
 // Mezcla superficial para que, si se agregan campos nuevos al sitio en el
@@ -41,18 +42,26 @@ export const saveSite = (s) => putJSON(KEYS.site, s);
 export const getNotices = () => getJSON(KEYS.notices, defaultNotices);
 export const saveNotices = (n) => putJSON(KEYS.notices, n);
 
+// Notas borradas: quedan anotadas para que ninguna escritura vieja (por ejemplo,
+// una importación en curso) ni una nueva importación las vuelva a publicar.
+// p1–p4 son las notas de ejemplo de la primera versión del sitio: retiradas para siempre.
+const RETIRED = ["p1", "p2", "p3", "p4"];
+export async function getDeleted() {
+  return new Set([...RETIRED, ...(await getJSON(KEYS.deleted, []))]);
+}
+
+const clean = (idx, deleted) =>
+  idx.filter((p) => p && !deleted.has(p.id)).map((p) => ({ ...p, category: normalizeCategory(p.category) }));
+
 export async function getIndex() {
-  const idx = await getJSON(KEYS.index, null);
-  if (idx) return idx.map((p) => ({ ...p, category: normalizeCategory(p.category) }));
-  return defaultPosts().map(postMeta);
+  const [idx, deleted] = await Promise.all([getJSON(KEYS.index, null), getDeleted()]);
+  return clean(idx || [], deleted);
 }
 
 export async function getPostById(id) {
+  if ((await getDeleted()).has(id)) return null;
   const post = await getJSON(KEYS.post(id), null);
-  if (post) return { ...post, category: normalizeCategory(post.category) };
-  const seeded = await getJSON(KEYS.index, null);
-  if (!seeded) return defaultPosts().find((p) => p.id === id) || null;
-  return null;
+  return post ? { ...post, category: normalizeCategory(post.category) } : null;
 }
 
 export async function getPostBySlug(slug) {
@@ -61,44 +70,43 @@ export async function getPostBySlug(slug) {
   return meta ? getPostById(meta.id) : null;
 }
 
-// La primera vez que se escribe en el foro, se copian los posts de ejemplo a R2.
-export async function ensureSeeded() {
-  const idx = await getJSON(KEYS.index, null);
-  if (idx) return idx;
-  const posts = defaultPosts();
-  await Promise.all(posts.map((p) => putJSON(KEYS.post(p.id), p)));
-  const index = posts.map(postMeta);
-  await putJSON(KEYS.index, index);
-  return index;
-}
-
-// Guarda muchas notas de una vez (importación): un solo índice al final.
-export async function savePostsBulk(posts) {
-  const idx = await ensureSeeded();
-  const byId = new Map(idx.map((p) => [p.id, p]));
-  for (let i = 0; i < posts.length; i += 10) {
-    await Promise.all(posts.slice(i, i + 10).map((p) => putJSON(KEYS.post(p.id), p)));
-  }
-  for (const p of posts) byId.set(p.id, postMeta(p));
-  const out = [...byId.values()];
+// Lee el índice justo antes de escribirlo (nunca uno leído segundos antes),
+// aplica el cambio y descarta las notas borradas.
+async function updateIndex(change) {
+  const [idx, deleted] = await Promise.all([getJSON(KEYS.index, null), getDeleted()]);
+  const out = clean(change(clean(idx || [], deleted)), deleted);
   await putJSON(KEYS.index, out);
   return out;
 }
 
+// Guarda muchas notas de una vez (importación): primero los archivos, después el índice.
+export async function savePostsBulk(posts) {
+  for (let i = 0; i < posts.length; i += 10) {
+    await Promise.all(posts.slice(i, i + 10).map((p) => putJSON(KEYS.post(p.id), p)));
+  }
+  return updateIndex((idx) => {
+    const byId = new Map(idx.map((p) => [p.id, p]));
+    for (const p of posts) byId.set(p.id, postMeta(p));
+    return [...byId.values()];
+  });
+}
+
 export async function savePost(post) {
-  const idx = await ensureSeeded();
   await putJSON(KEYS.post(post.id), post);
   const meta = postMeta(post);
-  const i = idx.findIndex((p) => p.id === post.id);
-  if (i >= 0) idx[i] = meta;
-  else idx.unshift(meta);
-  await putJSON(KEYS.index, idx);
+  await updateIndex((idx) => {
+    const i = idx.findIndex((p) => p.id === post.id);
+    if (i >= 0) idx[i] = meta;
+    else idx.unshift(meta);
+    return idx;
+  });
   return meta;
 }
 
 export async function removePostFromIndex(id) {
-  const idx = await ensureSeeded();
-  await putJSON(KEYS.index, idx.filter((p) => p.id !== id));
+  const list = await getJSON(KEYS.deleted, []);
+  if (!list.includes(id)) await putJSON(KEYS.deleted, [...list, id].slice(-5000));
+  await updateIndex((idx) => idx.filter((p) => p.id !== id));
 }
 
 export const getMessages = () => getJSON(KEYS.messages, []);

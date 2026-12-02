@@ -131,44 +131,8 @@ export const defaultNotices = () => {
   ];
 };
 
-export const defaultPosts = () => {
-  const now = Date.now();
-  const iso = (days) => new Date(now - days * 864e5).toISOString();
-  return [
-    {
-      id: "p1",
-      slug: "como-prepararte-para-la-recategorizacion",
-      title: "Cómo prepararte para la próxima recategorización del Monotributo",
-      category: "Monotributo",
-      author: "Estudio Brady",
-      date: iso(1),
-      cover: "",
-      pinned: true,
-      published: true,
-      excerpt:
-        "Qué parámetros se miran, cómo calcular tu facturación de los últimos doce meses y qué hacer si estás cerca del tope.",
-      body:
-        "Cada semestre los monotributistas tienen que revisar si siguen en la categoría correcta. No es un trámite opcional: si superás los parámetros y no te recategorizás, ARCA puede hacerlo de oficio y cobrar la diferencia con intereses.\n\n## Qué se tiene en cuenta\n\n- **Ingresos brutos** de los últimos doce meses.\n- **Superficie afectada** a la actividad.\n- **Energía eléctrica** consumida.\n- **Alquileres** devengados.\n\nBasta con superar uno solo de esos parámetros para subir de categoría.\n\n## Cómo calcular tu facturación\n\nSumá todas las facturas emitidas en los últimos doce meses, incluidas las notas de débito, y restá las notas de crédito. Ese número es el que se compara con la tabla vigente.\n\n## Si estás cerca del tope\n\nConviene revisarlo con tiempo. A veces alcanza con reorganizar la facturación de fin de año; otras veces es momento de evaluar el pase a Responsable Inscripto antes de quedar excluido.\n\n¿Tenés dudas con tu caso? Dejá tu consulta abajo y te respondemos.",
-      comments: [],
-    },
-    {
-      id: "p3",
-      slug: "checklist-para-contratar-tu-primer-empleado",
-      title: "Checklist para contratar a tu primer empleado",
-      category: "Laboral y sueldos",
-      author: "Estudio Brady",
-      date: iso(9),
-      cover: "",
-      pinned: false,
-      published: true,
-      excerpt:
-        "Alta temprana, convenio aplicable, ART y todo lo que tenés que resolver antes del primer día de trabajo.",
-      body:
-        "Contratar a alguien es una gran noticia para tu negocio, pero hay que hacerlo en regla desde el primer día.\n\n## Antes del ingreso\n\n1. Inscribirte como empleador en ARCA.\n2. Contratar una ART.\n3. Definir el convenio colectivo aplicable.\n4. Hacer el alta temprana en Simplificación Registral.\n\n## Todos los meses\n\n- Liquidar el recibo de sueldo.\n- Presentar el F.931 y pagar las cargas sociales.\n- Registrar el Libro de Sueldos Digital.\n\nUn error en la registración puede salir muy caro en un reclamo laboral. Si tenés dudas, consultanos antes de firmar.",
-      comments: [],
-    },
-  ];
-};
+// Sin notas de ejemplo: el portal de Noticias muestra solo lo que publica el estudio.
+export const defaultPosts = () => [];
 
 // Índice liviano para listar el foro sin bajar cada publicación.
 export function postMeta(p) {

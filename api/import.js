@@ -10,7 +10,7 @@
 
 import { handler, send, readBody, httpError } from "./_lib/http.js";
 import { requireAdmin } from "./_lib/auth.js";
-import { getIndex, getPostById, savePostsBulk, removePostFromIndex, KEYS } from "./_lib/db.js";
+import { getIndex, getPostById, getDeleted, savePostsBulk, removePostFromIndex, KEYS } from "./_lib/db.js";
 import { deleteObject } from "./_lib/store.js";
 import { WP_API, RateLimited, loadState, saveState, wpGet, wpToPost, isOldSiteUrl, copyImage } from "./_lib/wpimport.js";
 
@@ -80,8 +80,8 @@ export default handler({
         const list = JSON.parse(body);
         st.total = Number(headers["x-wp-total"]) || st.total;
         st.totalPages = Number(headers["x-wp-totalpages"]) || st.totalPages;
-        const idx = await getIndex();
-        const ids = new Set(idx.map((p) => p.id));
+        const [idx, deleted] = await Promise.all([getIndex(), getDeleted()]);
+        const ids = new Set([...idx.map((p) => p.id), ...deleted]); // las borradas a mano no se vuelven a traer
         const slugs = new Set(idx.map((p) => p.slug));
         const fresh = [];
         for (const x of list) {

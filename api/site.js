@@ -41,7 +41,7 @@ export default handler({
         posts: sortPosts(index.filter((p) => p.published)).map(({ pendingCount, ...p }) => p),
         categories: CATEGORIES,
       },
-      { "Cache-Control": fresh ? "no-store" : "public, s-maxage=15, stale-while-revalidate=300" }
+      { "Cache-Control": fresh ? "no-store" : "public, s-maxage=10, stale-while-revalidate=60" }
     );
   },
   PUT: async (req, res) => {
