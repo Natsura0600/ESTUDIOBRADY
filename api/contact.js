@@ -10,6 +10,8 @@ export default handler({
   POST: async (req, res) => {
     const b = await readBody(req);
     if (b.website) return send(res, 200, { ok: true });
+    // Anti-robots: nadie completa el formulario en menos de 2,5 s desde que abrió la página.
+    if (!(Number(b.elapsed) >= 2500)) throw httpError(429, "Esperá unos segundos antes de enviar.");
     const name = clean(b.name, 80);
     const email = clean(b.email, 120);
     const phone = clean(b.phone, 40);

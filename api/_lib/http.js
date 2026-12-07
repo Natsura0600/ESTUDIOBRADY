@@ -64,3 +64,12 @@ export function slugify(str) {
 export function clean(str, max = 2000) {
   return String(str ?? "").replace(/\u0000/g, "").trim().slice(0, max);
 }
+
+// Dirección pública del sitio (SITE_URL si está configurada; si no, el dominio del pedido).
+export function siteBase(req) {
+  const fixed = String(process.env.SITE_URL || "").trim().replace(/\/+$/, "");
+  if (fixed) return fixed;
+  const host = req.headers["x-forwarded-host"] || req.headers.host || "estudiobrady.vercel.app";
+  const proto = req.headers["x-forwarded-proto"] || (/^(localhost|127\.)/.test(host) ? "http" : "https");
+  return `${proto}://${host}`;
+}

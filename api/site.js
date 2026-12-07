@@ -1,9 +1,10 @@
-import { handler, send, readBody, query, httpError } from "./_lib/http.js";
+import { handler, send, readBody, query, httpError, siteBase } from "./_lib/http.js";
 import { requireAdmin, isAdmin } from "./_lib/auth.js";
 import { getSite, saveSite, getNotices, getIndex } from "./_lib/db.js";
 import { CATEGORIES, defaultSite, defaultNotices, defaultPosts, postMeta } from "./_lib/defaults.js";
 
 const today = () => new Date().toISOString().slice(0, 10);
+
 
 export function visibleNotices(list) {
   const t = today();
@@ -31,14 +32,41 @@ export default handler({
       site = defaultSite(); notices = defaultNotices(); index = defaultPosts().map(postMeta);
       storageError = true;
     }
-    const fresh = query(req).fresh || admin || storageError;
+    const q = query(req);
+    const fresh = q.fresh || admin || storageError;
+    const published = sortPosts(index.filter((p) => p.published));
+
+    // /sitemap.xml y /robots.txt (vercel.json los redirige acá): se arman solos con las notas publicadas.
+    if (q.format === "sitemap" || q.format === "robots") {
+      const base = siteBase(req);
+      res.statusCode = 200;
+      res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
+      if (q.format === "robots") {
+        res.setHeader("Content-Type", "text/plain; charset=utf-8");
+        return res.end(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nAllow: /api/media\n\nSitemap: ${base}/sitemap.xml\n`);
+      }
+      const x = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      const url = (loc, lastmod, prio) => `<url><loc>${x(loc)}</loc>${lastmod ? `<lastmod>${String(lastmod).slice(0, 10)}</lastmod>` : ""}<priority>${prio}</priority></url>`;
+      const newest = published[0]?.date;
+      const urls = [url(`${base}/`, newest, "1.0"), url(`${base}/foro`, newest, "0.8"),
+        ...published.map((p) => url(`${base}/post?s=${encodeURIComponent(p.slug)}`, p.date, "0.6"))];
+      res.setHeader("Content-Type", "application/xml; charset=utf-8");
+      return res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);
+    }
+
+    // Cada página pide solo las notas que muestra (?posts=3 en la portada, ?posts=0 en una nota)
+    // y solo con los campos que usan las tarjetas.
+    const limit = q.posts !== undefined && /^\d+$/.test(q.posts) ? Number(q.posts) : Infinity;
+    const card = ({ id, slug, title, category, author, date, cover, pinned, excerpt, commentCount }) =>
+      ({ id, slug, title, category, author, date, cover, pinned, excerpt, commentCount });
     send(
       res,
       200,
       {
         site,
         notices: visibleNotices(notices),
-        posts: sortPosts(index.filter((p) => p.published)).map(({ pendingCount, ...p }) => p),
+        posts: published.slice(0, limit).map(card),
+        total: published.length,
         categories: CATEGORIES,
       },
       { "Cache-Control": fresh ? "no-store" : "public, s-maxage=10, stale-while-revalidate=60" }

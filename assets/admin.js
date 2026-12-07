@@ -731,7 +731,8 @@ async function start() {
     $("#view").innerHTML = `<div class="card"><h2>No se pudieron leer los datos</h2>
       <p class="hint">El sitio público sigue mostrando el contenido base, pero el panel necesita R2 para guardar cambios.</p>
       ${storageBadge()}<p style="margin-top:14px;color:var(--muted)">Detalle: ${esc(e.message)}</p>
-      <button class="btn sm" style="margin-top:14px" onclick="location.reload()">Reintentar</button></div>`;
+      <button class="btn sm" style="margin-top:14px" data-reload>Reintentar</button></div>`;
+    $("[data-reload]")?.addEventListener("click", () => location.reload());
     return;
   }
   badges();

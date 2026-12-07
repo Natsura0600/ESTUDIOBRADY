@@ -135,9 +135,22 @@ export function genCover(post) {
   </svg></span>`;
 }
 // Mientras carga la portada se ve el trébol de fondo; si falla, queda el trébol en vez del ícono roto.
+// (Sin código en línea: lo maneja el detector de abajo, compatible con la política de seguridad.)
 export const coverHTML = (p) => (p.cover
-  ? `<img src="${esc(p.cover)}" alt="" loading="lazy" decoding="async" class="lazy-img" onload="this.classList.add('ok')" onerror="this.parentNode.classList.add('noimg');this.remove()">`
+  ? `<img src="${esc(p.cover)}" alt="${esc(p.title || "")}" loading="lazy" decoding="async" class="lazy-img">`
   : genCover(p));
+// (El evento "load" de una imagen no llega a window: hay que escucharlo en document.)
+const markLoaded = (img) => img.classList.add("ok");
+document.addEventListener("load", (e) => { if (e.target?.classList?.contains("lazy-img")) markLoaded(e.target); }, true);
+// Si la imagen ya estaba cargada de antes (caché) cuando se insertó, no vuelve a avisar: se revisa al insertarse.
+new MutationObserver((muts) => muts.forEach((m) => m.addedNodes.forEach((n) => {
+  if (n.nodeType !== 1) return;
+  (n.matches?.("img.lazy-img") ? [n] : [...(n.querySelectorAll?.("img.lazy-img") || [])]).forEach((img) => { if (img.complete && img.naturalWidth > 0) markLoaded(img); });
+}))).observe(document.documentElement, { childList: true, subtree: true });
+document.addEventListener("error", (e) => {
+  const img = e.target;
+  if (img?.classList?.contains("lazy-img")) { img.parentNode?.classList.add("noimg"); img.remove(); }
+}, true);
 
 export function postCard(p, i = 0) {
   return `<a class="post-card" href="/post?s=${encodeURIComponent(p.slug)}" data-reveal style="--d:${(i % 3) * 0.08}s">
@@ -154,9 +167,10 @@ export function postCard(p, i = 0) {
 }
 
 // ---------- Datos del sitio (una sola llamada) ----------
+// posts: cuántas noticias necesita la página (la portada pide 3, una nota no pide ninguna).
 let cache;
-export function loadSite() {
-  if (!cache) cache = api("/api/site");
+export function loadSite({ posts } = {}) {
+  if (!cache) cache = api(`/api/site${posts !== undefined ? `?posts=${posts}` : ""}`);
   return cache;
 }
 

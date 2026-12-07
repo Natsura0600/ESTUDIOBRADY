@@ -887,3 +887,14 @@ body.nav-open { overflow: hidden; }
 .article-cover { position: relative; }
 @keyframes coverShine { to { background-position: 250% 0; } }
 .post-card .cover.noimg::after, .article-cover.noimg::after { display: none; }
+
+/* ---------- Página 404 ---------- */
+.nf-page { min-height: 100vh; background: var(--paper); }
+.nf { min-height: 100vh; display: grid; align-content: center; gap: 40px; width: min(760px, 100% - 40px); margin: 0 auto; padding: 60px 0; }
+.nf-logo img { height: 40px; width: auto; }
+.nf-box { transition: opacity .3s; }
+.nf-code { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--green); }
+.nf h1 { margin: 14px 0 18px; }
+.nf .lead { margin-bottom: 28px; }
+.nf-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.nf-wait { color: var(--muted); font-size: 14px; margin: 0; }

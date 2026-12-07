@@ -43,8 +43,43 @@
         {
           "key": "X-Frame-Options",
           "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
         }
       ]
     }
-  ]
+  ],
+  "rewrites": [
+    {
+      "source": "/post",
+      "destination": "/api/posts?render=1"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/site?format=sitemap"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/api/site?format=robots"
+    }
+  ],
+  "functions": {
+    "api/posts.js": {
+      "includeFiles": "api/_lib/post-template.html"
+    }
+  }
 }

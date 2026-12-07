@@ -201,7 +201,7 @@ function contactForm(site) {
     out.className = "form-msg";
     out.textContent = "Enviando…";
     try {
-      await api("/api/contact", { method: "POST", body: data });
+      await api("/api/contact", { method: "POST", body: { ...data, elapsed: Math.round(performance.now()) } });
       form.reset();
       out.className = "form-msg ok";
       out.textContent = "¡Listo! Recibimos tu consulta y te respondemos a la brevedad.";
@@ -272,6 +272,7 @@ function cvForm(site) {
       });
       const body = Object.fromEntries([...fd.entries()].filter(([k]) => k !== "file"));
       body.file = { name: f.name, type, data };
+      body.elapsed = Math.round(performance.now());
       await api("/api/cv", { method: "POST", body });
       form.reset();
       showFile();
@@ -286,15 +287,42 @@ function cvForm(site) {
   });
 }
 
+// Datos estructurados para Google: estudio contable con dirección, teléfono, horario y redes.
+// Se arman con lo cargado en el panel, así se actualizan solos.
+function structuredData(site) {
+  const c = site.contact || {}, l = site.location || {};
+  const url = location.origin + "/";
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "AccountingService",
+    name: site.brand?.name || "Estudio Brady",
+    description: site.seo?.description || "",
+    url,
+    logo: location.origin + "/assets/img/og.png",
+    image: location.origin + "/assets/img/og.png",
+    foundingDate: String(site.brand?.since || ""),
+    telephone: c.phone || undefined,
+    email: c.email || undefined,
+    address: l.address ? { "@type": "PostalAddress", streetAddress: l.address, addressLocality: "Luján", addressRegion: "Buenos Aires", postalCode: (l.city || "").match(/[A-Z]?\d{4}/)?.[0], addressCountry: "AR" } : undefined,
+    areaServed: "AR",
+    sameAs: [c.instagram, c.linkedin, c.facebook].filter(Boolean),
+    knowsAbout: (site.services || []).map((s) => s.title),
+  };
+  const el = document.createElement("script");
+  el.type = "application/ld+json";
+  el.textContent = JSON.stringify(data);
+  document.head.append(el);
+}
+
 (async function init() {
   fillIcons();
   try {
-    const data = await loadSite();
+    const data = await loadSite({ posts: 3 });
     const { site } = data;
     renderChrome(data);
     const steps = [
       () => hero(site), () => about(site), () => team(site), () => services(site),
-      () => homePosts(data.posts), () => renderLocation(site), () => cvForm(site), () => contactForm(site),
+      () => homePosts(data.posts), () => renderLocation(site), () => structuredData(site), () => cvForm(site), () => contactForm(site),
     ];
     for (const step of steps) {
       try { step(); } catch (err) { console.error(err); }

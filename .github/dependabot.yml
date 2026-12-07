@@ -1,0 +1,11 @@
+# Revisión automática de dependencias: GitHub avisa y propone la actualización
+# cuando una librería del sitio tiene un problema de seguridad conocido.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels: ["dependencias"]

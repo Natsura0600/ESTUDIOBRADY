@@ -9,10 +9,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/styles.css?v=202612020100">
+<link rel="stylesheet" href="/assets/styles.css?v=202612070000">
 <meta name="theme-color" content="#031407">
 <title>Estudio Brady · Contadores Públicos desde 1971</title>
 <meta name="description" content="Asesoramiento contable, impositivo y laboral para monotributistas, profesionales y PyMEs.">
+<link rel="canonical" href="https://estudiobrady.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Estudio Brady">
+<meta property="og:locale" content="es_AR">
+<meta property="og:title" content="Estudio Brady · Contadores Públicos desde 1971">
+<meta property="og:description" content="Estudio contable desde 1971. Auditoría, due diligence, contabilidad, impuestos, sueldos y sociedades para empresas y particulares.">
+<meta property="og:url" content="https://estudiobrady.vercel.app/">
+<meta property="og:image" content="https://estudiobrady.vercel.app/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <div class="page-loader" id="page-loader" role="status" aria-live="polite">
@@ -22,28 +33,7 @@
     <span class="sr-only">Cargando…</span>
   </div>
 </div>
-<script>
-/* Pantalla de entrada con el trébol de la marca: solo la primera vez de cada visita; se va cuando la página avisa que terminó ("ready"). */
-(function () {
-  var el = document.getElementById("page-loader"), t0 = Date.now(), MIN = 900, MAX = 10000;
-  // Solo al entrar al sitio: si en esta visita ya se mostró (por ejemplo, al volver desde Noticias), no se repite.
-  var seen = false;
-  try { seen = sessionStorage.getItem("eb-intro") === "1"; sessionStorage.setItem("eb-intro", "1"); } catch (e) {}
-  if (seen) { el.remove(); return; }
-  document.documentElement.classList.add("is-loading");
-  function done() {
-    var wait = Math.max(0, MIN - (Date.now() - t0));
-    setTimeout(function () {
-      el.classList.add("pl-out");
-      document.documentElement.classList.remove("is-loading");
-      setTimeout(function () { el.remove(); }, 700);
-    }, wait);
-  }
-  var mo = new MutationObserver(function () { if (document.body.classList.contains("ready")) { mo.disconnect(); done(); } });
-  mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
-  setTimeout(function () { mo.disconnect(); done(); }, MAX);
-})();
-</script>
+<script src="/assets/intro.js?v=202612070000"></script>
 
 <div id="chrome-top"></div>
 
@@ -208,6 +198,6 @@
 
 <div id="chrome-bottom"></div>
 <noscript><p style="padding:20px;text-align:center">Activá JavaScript para ver el sitio completo.</p></noscript>
-<script type="module" src="/assets/home.js?v=202612020100"></script>
+<script type="module" src="/assets/home.js?v=202612070000"></script>
 </body>
 </html>

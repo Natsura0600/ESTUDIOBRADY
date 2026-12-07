@@ -20,7 +20,7 @@ export default handler({
   POST: async (req, res) => {
     const b = await readBody(req);
     if (b.website) return send(res, 200, { ok: true }); // honeypot anti-spam
-    if (Number(b.elapsed) > 0 && Number(b.elapsed) < 2500) throw httpError(429, "Esperá unos segundos antes de enviar.");
+    if (!(Number(b.elapsed) >= 2500)) throw httpError(429, "Esperá unos segundos antes de enviar.");
 
     const name = clean(b.name, 60);
     const text = clean(b.text, 1500);

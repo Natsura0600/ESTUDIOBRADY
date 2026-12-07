@@ -175,6 +175,16 @@ export const isOldSiteUrl = (u) => {
 };
 const EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" };
 
+async function compress(buf) {
+  try {
+    const { default: sharp } = await import("sharp");
+    return await sharp(buf, { failOn: "none" }).rotate().resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 78 }).toBuffer();
+  } catch (e) {
+    console.error("No se pudo comprimir la imagen:", e.message);
+    return null;
+  }
+}
+
 // Copia una imagen del sitio viejo a R2 y devuelve la URL nueva (/api/media?k=…).
 export async function copyImage(url, prefix) {
   const { body, headers } = await wpGet(url, { binary: true, timeout: 45000 });
@@ -182,7 +192,11 @@ export async function copyImage(url, prefix) {
   const ext = EXT[type] || (url.match(/\.(jpe?g|png|webp|gif)(\?|$)/i)?.[1] || "").toLowerCase().replace("jpeg", "jpg");
   if (!ext) throw new Error("No es una imagen");
   const name = (url.split("/").pop() || "img").split("?")[0].replace(/\.[a-z]+$/i, "").replace(/[^\w-]+/g, "-").slice(0, 60);
-  const key = `uploads/${prefix}-${name}.${ext}`;
-  await putObject(key, body, type || `image/${ext === "jpg" ? "jpeg" : ext}`);
+  // Las imágenes del sitio viejo pesan hasta 600 KB: se achican a 1600 px de ancho y se pasan a WebP.
+  // Si algo falla al comprimir, se guarda la original (mejor pesada que perdida).
+  const small = ext === "gif" ? null : await compress(body);
+  const out = small && small.length < body.length ? { buf: small, ext: "webp", type: "image/webp" } : { buf: body, ext, type: type || `image/${ext === "jpg" ? "jpeg" : ext}` };
+  const key = `uploads/${prefix}-${name}.${out.ext}`;
+  await putObject(key, out.buf, out.type);
   return `/api/media?k=${encodeURIComponent(key)}`;
 }

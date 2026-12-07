@@ -1,5 +1,15 @@
 import { $, $$, esc, icon, api, loadSite, renderChrome, observeReveals, postCard, coverHTML, fmtDate, timeAgo, initials, md, readTime, toast } from "./app.js";
 
+// Enlaces al sitio anterior (estudiobrady.com/…) → al sitio nuevo, donde la página 404 lleva a la
+// sección o nota equivalente. Los adjuntos del sitio viejo (wp-content: PDF, imágenes) se dejan igual.
+const SECTIONS = /^(novedades|noticias|blog|foro|contacto|contact|turnos?|nosotros|el-estudio|estudio|quienes-somos|historia|servicios?|trabaja-con-nosotros|rrhh|recursos-humanos|ubicacion|donde-estamos|inicio|home|category|categoria|tag|etiqueta|author|autor)$/i;
+const localLinks = (body) => String(body || "").replace(/\]\(https?:\/\/(?:www\.)?estudiobrady\.com\/(?!wp-content)([^)\s]*)\)/gi, (m, rest) => {
+  const parts = rest.split(/[?#]/)[0].split("/").filter(Boolean);
+  // Una nota (/slug o /2024/05/10/slug) va directo a la nota; una sección pasa por la página 404, que la resuelve.
+  if (parts.length && !SECTIONS.test(parts[0]) && /^[a-z0-9-]{3,120}$/i.test(parts[parts.length - 1])) return `](/post?s=${parts[parts.length - 1].toLowerCase()})`;
+  return `](/${rest})`;
+});
+
 const slug = new URLSearchParams(location.search).get("s");
 const t0 = Date.now();
 
@@ -16,7 +26,7 @@ function commentHTML(c) {
 
 (async function init() {
   try {
-  const [data, res] = await Promise.all([loadSite(), slug ? api(`/api/posts?slug=${encodeURIComponent(slug)}`).catch(() => null) : null]);
+  const [data, res] = await Promise.all([loadSite({ posts: 0 }), slug ? api(`/api/posts?slug=${encodeURIComponent(slug)}`).catch(() => null) : null]);
   renderChrome(data, "foro");
   const main = $("#article");
 
@@ -55,7 +65,7 @@ function commentHTML(c) {
           <button id="copy" title="Copiar enlace">${icon("link", 18)}</button>
         </aside>
         <div>
-          <article class="prose" data-reveal>${md(post.body)}</article>
+          <article class="prose" data-reveal>${md(localLinks(post.body))}</article>
 
           <section class="comments" id="comentarios">
             <h2>Comentarios <small>${comments.length}</small></h2>
